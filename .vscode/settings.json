@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Rocket_Boost.slnx"
+    "dotnet.defaultSolution": "RocketBoost.slnx"
 }

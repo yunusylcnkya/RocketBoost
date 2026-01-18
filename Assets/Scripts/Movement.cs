@@ -2,20 +2,30 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/*
+BU SCRIPT NE YAPIYOR?
+---------------------
+Bu kod bir uzay gemisinin hareketini kontrol eder:
+
+- Yukarı basınca ileri doğru gider (thrust)
+- Sol-sağ input ile döner (rotation)
+- Motor partikülleri ve sesleri oynatır
+*/
+
 public class Movement : MonoBehaviour
 {
     [Header("Inputs")]
-    [SerializeField] InputAction thrust;
-    [SerializeField] InputAction rotation;
+    [SerializeField] InputAction thrust;    // Yukarı hareket inputu
+    [SerializeField] InputAction rotation;  // Sol/Sağ dönüş inputu
 
-    [SerializeField] ParticleSystem _mainEngineParticles;
-    [SerializeField] ParticleSystem _leftThrustParticles;
-    [SerializeField] ParticleSystem _rightThrustParticles;
+    [SerializeField] ParticleSystem _mainEngineParticles; // Ana motor partikülleri
+    [SerializeField] ParticleSystem _leftThrustParticles; // Sol yan motor partikülleri
+    [SerializeField] ParticleSystem _rightThrustParticles; // Sağ yan motor partikülleri
 
     [Header("Settings")]
-    [SerializeField] private float _thrustStrength = 100f;
-    [SerializeField] private float _rotationStrength = 100f;
-    [SerializeField] private AudioClip _mainEngineSFX;
+    [SerializeField] private float _thrustStrength = 100f; // İleri hız
+    [SerializeField] private float _rotationStrength = 100f; // Dönüş hızı
+    [SerializeField] private AudioClip _mainEngineSFX; // Motor sesi
 
     private Rigidbody _rigidBody;
     private AudioSource _audioSource;
@@ -32,30 +42,28 @@ public class Movement : MonoBehaviour
         rotation.Enable();
     }
 
-
     void FixedUpdate()
     {
-        ProccesThrust();
-        ProccesRotatiton();
-
+        ProccesThrust();     // Yukarı basınca hareket et
+        ProccesRotatiton();  // Sol-sağ input ile dön
     }
 
+    // Dönüşleri kontrol eder
     private void ProccesRotatiton()
     {
         float rotationInput = rotation.ReadValue<float>();
 
         if (rotationInput < 0)
         {
-            RotateRight();
+            RotateRight(); // Sağ dönüş
         }
         else if (rotationInput > 0)
         {
-            RotateLeft();
-
+            RotateLeft();  // Sol dönüş
         }
         else
         {
-            StopRotating();
+            StopRotating(); // Dönmüyorsa partikülleri durdur
         }
     }
 
@@ -87,11 +95,12 @@ public class Movement : MonoBehaviour
 
     private void ApplyRotation(float rotationThisFrame)
     {
-        _rigidBody.freezeRotation = true;
-        transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
-        _rigidBody.freezeRotation = false;
+        _rigidBody.freezeRotation = true; // Fizik motorunu geçici kapat
+        transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime); // Dön
+        _rigidBody.freezeRotation = false; // Tekrar aç
     }
 
+    // İleri hareket
     private void ProccesThrust()
     {
         if (thrust.IsPressed())
@@ -122,7 +131,6 @@ public class Movement : MonoBehaviour
         if (!_mainEngineParticles.isPlaying)
         {
             _mainEngineParticles.Play();
-
         }
     }
 }
